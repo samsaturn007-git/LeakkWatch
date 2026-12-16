@@ -18,21 +18,11 @@ export function CountUp({
   decimals?: number;
   suffix?: string;
 }) {
-  const [display, setDisplay] = React.useState(value);
-  const startedRef = React.useRef(false);
+  const [progress, setProgress] = React.useState(1);
+  const display = progress * value;
 
   React.useEffect(() => {
-    if (startedRef.current) {
-      setDisplay(value);
-      return;
-    }
-    startedRef.current = true;
-
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      setDisplay(value);
+    if (duration <= 0 || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
 
@@ -41,12 +31,12 @@ export function CountUp({
     const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      setDisplay(value * easeOut(t));
+      setProgress(easeOut(t));
       if (t < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [value, duration]);
+  }, [duration]);
 
   const formatted =
     decimals > 0

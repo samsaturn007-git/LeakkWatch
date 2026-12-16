@@ -14,8 +14,8 @@ test("landing loads with hero headline and explore CTA", async ({ page }) => {
 test("explore page renders filter sidebar", async ({ page }) => {
   await page.goto("/explore");
   await expect(page.getByRole("heading", { name: /explore/i, level: 1 })).toBeVisible();
-  await expect(page.getByLabel("Scheme")).toBeVisible();
-  await expect(page.getByLabel("Band")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Scheme", exact: true })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Band", exact: true })).toBeVisible();
 });
 
 test("district detail page renders for a known id", async ({ page }) => {

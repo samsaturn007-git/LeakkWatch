@@ -52,7 +52,7 @@ export function LeaderboardTable({
       q: sp.get("q") ?? "",
       minRisk: sp.get("min_risk") ? Number(sp.get("min_risk")) : 0,
       sort: (sp.get("sort") as SortKey | null) ?? "rank",
-      page: sp.get("page") ? Math.max(1, Number(sp.get("page"))) : 1,
+      page: Math.max(1, Math.floor(Number(sp.get("page"))) || 1),
     };
   }, [searchParams]);
 
@@ -62,18 +62,6 @@ export function LeaderboardTable({
   const [minRisk, setMinRisk] = React.useState<number>(initial.minRisk);
   const [sort, setSort] = React.useState<SortKey>(initial.sort);
   const [page, setPage] = React.useState<number>(initial.page);
-
-  React.useEffect(() => {
-    const next = new URLSearchParams();
-    if (band) next.set("band", band);
-    if (state) next.set("state", state);
-    if (q.trim()) next.set("q", q.trim());
-    if (minRisk > 0) next.set("min_risk", String(minRisk));
-    if (sort !== "rank") next.set("sort", sort);
-    if (page > 1) next.set("page", String(page));
-    const qs = next.toString();
-    router.replace(qs ? `/leaderboard?${qs}` : "/leaderboard", { scroll: false });
-  }, [band, state, q, minRisk, sort, page, router]);
 
   const ranked = React.useMemo(
     () => rows.map((r, i) => ({ ...r, rank: i + 1 })),
@@ -106,8 +94,16 @@ export function LeaderboardTable({
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   React.useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
+    const next = new URLSearchParams();
+    if (band) next.set("band", band);
+    if (state) next.set("state", state);
+    if (q.trim()) next.set("q", q.trim());
+    if (minRisk > 0) next.set("min_risk", String(minRisk));
+    if (sort !== "rank") next.set("sort", sort);
+    if (safePage > 1) next.set("page", String(safePage));
+    const qs = next.toString();
+    router.replace(qs ? `/leaderboard?${qs}` : "/leaderboard", { scroll: false });
+  }, [band, state, q, minRisk, sort, safePage, router]);
 
   const paged = sorted.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
@@ -483,7 +479,7 @@ export function LeaderboardTable({
               </button>
               <button
                 type="button"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                onClick={() => setPage(Math.max(1, safePage - 1))}
                 disabled={safePage === 1}
                 className="lw-btn lw-btn-ghost lw-btn-sm"
                 style={{ opacity: safePage === 1 ? 0.4 : 1 }}
@@ -492,7 +488,7 @@ export function LeaderboardTable({
               </button>
               <button
                 type="button"
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                onClick={() => setPage(Math.min(totalPages, safePage + 1))}
                 disabled={safePage === totalPages}
                 className="lw-btn lw-btn-ghost lw-btn-sm"
                 style={{ opacity: safePage === totalPages ? 0.4 : 1 }}
