@@ -1,89 +1,61 @@
 # LeakWatch
 
-LeakWatch is a civic-tech platform that detects fund leakage and anomalies in
-Indian government welfare schemes, starting with **MGNREGA**. It combines a
-Python ML pipeline, a FastAPI backend, and a Next.js frontend into an
-end-to-end product for journalists, RTI activists, auditors, and researchers.
+**Which districts warrant a closer look at MGNREGA spending?**
 
-## Why
+LeakWatch ranks district records by how unusual their spending and employment patterns are. A high score is a lead for further research. It cannot establish that funds were diverted.
 
-Welfare spending data is public but illegible: millions of rows across
-districts and years, no baseline, no context. LeakWatch compares each district
-against its peers and its own history, flags statistical outliers, and
-explains *why* a flag fired in plain language — so a non-technical user can
-go from "this district looks off" to a filed RTI in under an hour.
+![FY 2026 leaderboard with state and risk filters, a score range and district rankings](docs/screenshots/leaderboard.png)
 
-## Architecture
+## Following a district through the data
 
-```
-┌─────────────┐     ┌──────────────┐     ┌────────────┐
-│  Next.js    │────▶│   FastAPI    │────▶│ Postgres   │
-│  frontend   │     │   backend    │     │ + Redis    │
-└─────────────┘     └──────┬───────┘     └────────────┘
-                           │
-                           ▼
-                    ┌──────────────┐
-                    │  ml/ models  │
-                    │  (sklearn,   │
-                    │   SHAP)      │
-                    └──────────────┘
-```
+1. **Narrow the list.** Filter the leaderboard by state and risk band, then sort the scores or export the selection as CSV.
+2. **Check the context.** Open a district to inspect the indicators behind its score. Use Compare to look at peer districts before drawing conclusions.
+3. **Find the source records.** Review the district’s draft Right to Information request and check the authority and reporting period before using it.
 
-Repo layout:
+[Scoring code](ml/score.py) · [Explanation code](ml/explain.py) · [Model card](docs/model-card.md) · [RTI templates](backend/services/rti.py)
 
-```
-LeakWatch/
-├── backend/       FastAPI + ML serving (Phase 2)
-├── frontend/      Next.js 15 app (Phase 3)
-├── ml/            Training pipeline (preprocess, features, train, explain)
-├── data/          raw / processed / external datasets
-├── notebooks/     EDA experiments
-├── infra/         docker-compose, Dockerfiles
-├── tests/         pytest suite
-└── docs/          phase-by-phase build plan
+![Methodology page with the anomaly detection overview and model contributions](docs/screenshots/methodology.png)
+
+## Reproduce the leaderboard
+
+The repository is named **LeakkWatch**. The application uses **LeakWatch**. For a first run, use the supplied scores and the default SQLite database. Python 3.12, Node.js 22 and npm are sufficient for this path.
+
+**Terminal 1 · Load the snapshot and start FastAPI**
+
+```sh
+git clone https://github.com/samsaturn007-git/LeakkWatch.git
+cd LeakkWatch
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m tools.hydrate_data
+python -m backend.seed
+python -m uvicorn backend.main:app --port 8000
 ```
 
-## Quickstart
+Start with the defaults in [backend/config.py](backend/config.py). Copying `.env.example` switches the database connection to PostgreSQL. Leave it out for SQLite.
 
-Requires Python 3.10+, Docker, Node 20+ (for later phases).
+**Terminal 2 · From the repository root**
 
-```bash
-# 1. Clone
-git clone <repo> && cd LeakWatch
-
-# 2. Python env
-python -m venv venv && source venv/bin/activate
-pip install -r requirements-dev.txt
-
-# 3. Environment
-cp .env.example .env
-
-# 4. One-shot bootstrap: hydrate CSVs, train, score, seed the backend DB.
-#    Idempotent. Use `--skip-train` to reuse the existing model artifact.
-tools/bootstrap.sh
-
-# 5. Local infra (Postgres + Redis)
-docker compose -f infra/docker-compose.yml up -d
-
-# 6. Run EDA / sanity-check
-python main.py
-
-# 7. Tests
-pytest
+```sh
+cd frontend
+npm ci
+npm run dev
 ```
 
-## Documentation
+Open the [leaderboard](http://localhost:3000/leaderboard) or inspect the [API schema](http://localhost:8000/docs). Keep port 3000 for the frontend so its origin matches the API defaults.
 
-See [docs/README.md](docs/README.md) for the full phased build plan.
+The bundled FY 2026 snapshot seeded **747 district scores across 34 states and union territories** locally. The overview and methodology pages include older summary figures. For this run, compare the leaderboard count with the seed command’s `scores_inserted` value.
 
-## Data
+## How the pieces fit
 
-- **MGNREGA** — public expenditure and household-worked figures, per
-  district per financial year. Source: [https://nrega.nic.in/](https://nrega.nic.in/).
-  Raw file lives at `data/raw/mgnrega.csv` (not committed by default — a
-  flat-named snapshot is kept in [`csv-reference/`](csv-reference/) and
-  `python -m tools.hydrate_data` restores it on a fresh clone).
+| Layer | Implementation |
+| --- | --- |
+| Data | [CSV snapshots](csv-reference/) restored by [hydrate_data](tools/hydrate_data.py), then loaded into SQLite by [backend.seed](backend/seed.py) |
+| Analysis | pandas and scikit-learn for feature preparation and anomaly detection, SHAP for explanations |
+| API | FastAPI, Pydantic and SQLAlchemy |
+| Browser | Next.js, TypeScript, TanStack Query, Leaflet and Recharts |
 
-## License
+The snapshot supports browsing without training. To regenerate scores, use [the retraining runbook](docs/runbook-retrain.md) and [bootstrap script](tools/bootstrap.sh) in a separate working copy. To run the Python tests, activate the virtual environment, install `requirements-dev.txt` with pip and run `python -m pytest`.
 
-TBD.
+[MGNREGA portal](https://nrega.nic.in/) · [Snapshot file map](csv-reference/README.md) · [Project documentation](docs/README.md)
