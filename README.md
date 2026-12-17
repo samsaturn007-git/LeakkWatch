@@ -23,8 +23,8 @@ The repository is named **LeakkWatch**. The application uses **LeakWatch**. For 
 **Terminal 1 · Load the snapshot and start FastAPI**
 
 ```sh
-git clone https://github.com/samsaturn007-git/LeakkWatch.git
-cd LeakkWatch
+git clone https://github.com/samsaturn007-git/leakwatch-mgnrega.git
+cd leakwatch-mgnrega
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
