@@ -57,9 +57,9 @@ def test_all_years_survive_preprocess():
     raw = read_scheme_csv(FIXTURE, scheme="MGNREGA")
     clean = preprocess(raw)
     years = set(clean["year"].unique().tolist())
-    assert EXPECTED_YEARS.issubset(years), (
-        f"preprocess dropped years that should have been kept; missing={EXPECTED_YEARS - years}"
-    )
+    assert EXPECTED_YEARS.issubset(
+        years
+    ), f"preprocess dropped years that should have been kept; missing={EXPECTED_YEARS - years}"
 
 
 def test_yoy_growth_is_plausible():
@@ -126,9 +126,9 @@ def test_zero_workforce_does_not_explode_fund_per_household():
     # Without the imputation fix, zero-hh rows pushed the max to ~350× the
     # median. After the fix the imputed values should stay within an order of
     # magnitude of the population spread.
-    assert fph.max() < 100 * fph.median(), (
-        f"fund_per_household has runaway max={fph.max():.2f} vs median={fph.median():.4f}"
-    )
+    assert (
+        fph.max() < 100 * fph.median()
+    ), f"fund_per_household has runaway max={fph.max():.2f} vs median={fph.median():.4f}"
 
 
 def test_fund_growth_ratio_stays_bounded():

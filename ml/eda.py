@@ -5,13 +5,17 @@ from ml.ingest import load_raw
 from ml.preprocess import preprocess
 
 df = create_features(preprocess(load_raw("MGNREGA")))
-print(df[[
-    "fund_per_household",
-    "fund_growth_yoy",
-    "household_growth_yoy",
-    "district_fund_ratio",
-    "fund_zscore"
-]].describe())
+print(
+    df[
+        [
+            "fund_per_household",
+            "fund_growth_yoy",
+            "household_growth_yoy",
+            "district_fund_ratio",
+            "fund_zscore",
+        ]
+    ].describe()
+)
 
 # Debug prints
 print("\nHEAD:\n", df.head())

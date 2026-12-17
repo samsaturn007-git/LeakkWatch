@@ -17,7 +17,6 @@ def load_raw(scheme: str) -> pd.DataFrame:
     key = scheme.upper()
     if key not in SCHEME_RAW_PATHS:
         raise ValueError(
-            f"No raw path wired for scheme={scheme}. "
-            f"Known schemes: {sorted(SCHEME_RAW_PATHS)}"
+            f"No raw path wired for scheme={scheme}. " f"Known schemes: {sorted(SCHEME_RAW_PATHS)}"
         )
     return read_scheme_csv(SCHEME_RAW_PATHS[key], scheme=key)

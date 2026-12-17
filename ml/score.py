@@ -105,9 +105,7 @@ def score(
     scores = score_frame(artifact, features)
 
     if explain:
-        reasons = explain_rows(
-            artifact, features[FEATURE_COLUMNS], scores["risk_score"].to_numpy()
-        )
+        reasons = explain_rows(artifact, features[FEATURE_COLUMNS], scores["risk_score"].to_numpy())
         scores["reason"] = reasons["reason"].values
         scores["shap_json"] = reasons["shap_json"].values
     else:

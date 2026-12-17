@@ -118,9 +118,7 @@ def validate_rows(df: pd.DataFrame) -> None:
         )
 
     if (df["funds"] < 0).any():
-        raise ValueError(
-            f"validate_rows: {(df['funds'] < 0).sum()} row(s) with negative funds"
-        )
+        raise ValueError(f"validate_rows: {(df['funds'] < 0).sum()} row(s) with negative funds")
 
     if (df["households_worked"] < 0).any():
         raise ValueError(

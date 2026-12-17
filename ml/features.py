@@ -26,9 +26,7 @@ def add_base_features(df: pd.DataFrame) -> pd.DataFrame:
     fph = fph.fillna(
         df.assign(_fph=fph).groupby(["scheme", "state", "year"])["_fph"].transform("median")
     )
-    fph = fph.fillna(
-        df.assign(_fph=fph).groupby(["scheme", "state"])["_fph"].transform("median")
-    )
+    fph = fph.fillna(df.assign(_fph=fph).groupby(["scheme", "state"])["_fph"].transform("median"))
     fph = fph.fillna(fph.median())
     df["fund_per_household"] = fph
 
@@ -36,9 +34,7 @@ def add_base_features(df: pd.DataFrame) -> pd.DataFrame:
     # pct_change from a zero baseline (e.g., a newly-carved-out district that
     # had no MGNREGA disbursement in year N-1) returns +/- inf; treat those
     # as "no prior data" with the same 0 fallback used for missing prior years.
-    df["fund_growth_yoy"] = (
-        g["funds"].pct_change().replace([np.inf, -np.inf], 0).fillna(0)
-    )
+    df["fund_growth_yoy"] = g["funds"].pct_change().replace([np.inf, -np.inf], 0).fillna(0)
     df["household_growth_yoy"] = (
         g["households_worked"].pct_change().replace([np.inf, -np.inf], 0).fillna(0)
     )

@@ -44,8 +44,8 @@ from ml.features import create_features
 from ml.ingest import load_raw
 from ml.join_external import join_external
 from ml.preprocess import preprocess
-from ml.score import score_frame
 from ml.registry import load_latest
+from ml.score import score_frame
 
 logger = logging.getLogger("ml.export_dataset")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")

@@ -18,7 +18,9 @@ def _read_if_exists(path: Path, required_cols: list[str]) -> pd.DataFrame | None
 
 
 def load_census() -> pd.DataFrame | None:
-    return _read_if_exists(CENSUS_STUB, ["state", "district", "population", "rural_pct", "poverty_index"])
+    return _read_if_exists(
+        CENSUS_STUB, ["state", "district", "population", "rural_pct", "poverty_index"]
+    )
 
 
 def load_rainfall() -> pd.DataFrame | None:
@@ -26,7 +28,9 @@ def load_rainfall() -> pd.DataFrame | None:
 
 
 def load_elections() -> pd.DataFrame | None:
-    return _read_if_exists(ELECTIONS_STUB, ["state", "year", "is_election_year", "months_to_election"])
+    return _read_if_exists(
+        ELECTIONS_STUB, ["state", "year", "is_election_year", "months_to_election"]
+    )
 
 
 def _upper(df: pd.DataFrame) -> pd.DataFrame:

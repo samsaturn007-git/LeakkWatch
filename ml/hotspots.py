@@ -109,7 +109,7 @@ def cluster(points: list[_Pt], eps_km: float = 150.0, min_samples: int = 3) -> d
     db = DBSCAN(eps=eps_rad, min_samples=min_samples, metric="haversine")
     labels = db.fit_predict(coords_rad)
     clusters: dict[int, list[_Pt]] = {}
-    for label, p in zip(labels, points):
+    for label, p in zip(labels, points, strict=False):
         if label == -1:
             continue
         clusters.setdefault(int(label), []).append(p)

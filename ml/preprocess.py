@@ -9,6 +9,7 @@ from ml.config import ID_COLS, NAME_ALIASES
 
 logger = logging.getLogger("ml.preprocess")
 
+
 def _load_aliases() -> dict[str, str]:
     if not Path(NAME_ALIASES).exists():
         return {}
@@ -17,6 +18,7 @@ def _load_aliases() -> dict[str, str]:
         zip(
             aliases["alias"].str.upper().str.strip(),
             aliases["canonical"].str.upper().str.strip(),
+            strict=False,
         )
     )
 
@@ -78,9 +80,7 @@ def clip_outliers(
     return df
 
 
-def time_split(
-    df: pd.DataFrame, test_year: int | None = None
-) -> tuple[pd.DataFrame, pd.DataFrame]:
+def time_split(df: pd.DataFrame, test_year: int | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Split by year: last year = test, everything else = train."""
     if test_year is None:
         test_year = int(df["year"].max())
