@@ -16,9 +16,15 @@ LeakWatch ranks district records by how unusual their spending and employment pa
 
 ![Methodology page with the anomaly detection overview and model contributions](docs/screenshots/methodology.png)
 
+## Audit one score
+
+Start with a district that ranks near the top. Compare its employment and spending indicators with a peer district, then inspect which features push the score upward. A useful follow-up is to check whether a surprising value reflects the denominator or a missing source record.
+
+[Feature construction](ml/features.py) · [Model explanations](ml/explain.py) · [Feature tests](tests/test_features.py) · [Source-data fixture test](tests/test_real_fixture.py)
+
 ## Reproduce the leaderboard
 
-The repository is named **LeakkWatch**. The application uses **LeakWatch**. For a first run, use the supplied scores and the default SQLite database. Python 3.12, Node.js 22 and npm are sufficient for this path.
+For a first run, use the supplied scores and the default SQLite database. Python 3.12, Node.js 22 and npm are sufficient for this path.
 
 **Terminal 1 · Load the snapshot and start FastAPI**
 
